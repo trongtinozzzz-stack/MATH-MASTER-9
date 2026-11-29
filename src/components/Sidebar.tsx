@@ -41,6 +41,7 @@ interface SidebarProps {
   onCloseMobile: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+  immersive?: boolean;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -48,6 +49,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
   collapsed,
   onToggleCollapse,
+  immersive = false,
 }) => {
   const { activeTab, setActiveTab, state } = useApp();
 
@@ -58,10 +60,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Mobile overlay */}
+      {/* Mobile / Fullscreen overlay */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/60 lg:hidden"
+          className={`fixed inset-0 z-40 bg-slate-950/60 ${immersive ? '' : 'lg:hidden'}`}
           onClick={onCloseMobile}
           aria-hidden="true"
         />
@@ -70,7 +72,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         className={`fixed inset-y-0 left-0 z-50 flex flex-col bg-slate-900 text-white shadow-xl transition-all duration-200 dark:bg-slate-950 dark:border-r dark:border-slate-800 ${
           collapsed ? 'lg:w-20' : 'lg:w-72'
-        } w-72 ${mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}`}
+        } w-72 ${
+          mobileOpen
+            ? 'translate-x-0'
+            : immersive
+            ? '-translate-x-full'
+            : '-translate-x-full lg:translate-x-0'
+        }`}
       >
         {/* Brand header */}
         <div className="flex h-16 items-center justify-between border-b border-slate-800/80 px-4">
@@ -93,21 +101,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <button
             type="button"
             onClick={onCloseMobile}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            className={`rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white ${
+              immersive ? '' : 'lg:hidden'
+            }`}
             aria-label="Đóng menu"
           >
             <X className="h-5 w-5" />
           </button>
 
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:inline-flex"
-            aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-            title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
-          >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </button>
+          {!immersive && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:inline-flex"
+              aria-label={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+              title={collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên'}
+            >
+              {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+            </button>
+          )}
         </div>
 
         {/* Navigation links */}

@@ -11,8 +11,10 @@ import {
   HardDrive,
   CheckCircle2,
   AlertTriangle,
+  Smartphone,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { usePwaInstall } from '../utils/useAppDisplay';
 
 export const SettingsPage: React.FC = () => {
   const {
@@ -23,6 +25,7 @@ export const SettingsPage: React.FC = () => {
     resetToSampleData,
     clearAllProgress,
   } = useApp();
+  const { canInstall, isStandalone, triggerInstall } = usePwaInstall();
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [statusMessage, setStatusMessage] = useState<{
@@ -235,6 +238,41 @@ export const SettingsPage: React.FC = () => {
               {state.settings.lowPowerMode ? 'Đang bật (Siêu nhẹ)' : 'Đang tắt'}
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Install as Standalone App (PWA) */}
+      <section className="rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50/80 to-white p-6 shadow-xs dark:border-blue-900/60 dark:from-blue-950/30 dark:to-slate-900">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 text-base font-extrabold text-slate-900 dark:text-white">
+              <Smartphone className="h-5 w-5 text-blue-600" />
+              Cài đặt thành Ứng dụng độc lập (App trên Tablet / Điện thoại / PC)
+            </h3>
+            <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              Cài đặt MATH MASTER 9 như một app riêng biệt ngoài màn hình chính — mở tràn màn hình, không có thanh tab của Chrome và học Offline hoàn toàn.
+            </p>
+          </div>
+
+          {isStandalone ? (
+            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-100 px-3.5 py-2 text-xs font-bold text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+              <CheckCircle2 className="h-4 w-4" />
+              Đang mở ở chế độ App độc lập
+            </span>
+          ) : canInstall ? (
+            <button
+              type="button"
+              onClick={() => void triggerInstall()}
+              className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-blue-700"
+            >
+              <Download className="h-4 w-4" />
+              Cài đặt ứng dụng ngay
+            </button>
+          ) : (
+            <span className="rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs font-semibold text-blue-800 dark:border-blue-800 dark:bg-slate-800 dark:text-blue-200">
+              Mở menu trình duyệt (⋮ hoặc Chia sẻ) → Chọn &quot;Cài đặt ứng dụng / Add to Home Screen&quot;
+            </span>
+          )}
         </div>
       </section>
 
